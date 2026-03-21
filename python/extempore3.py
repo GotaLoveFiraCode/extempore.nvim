@@ -14,7 +14,8 @@ def output_poller():
         return
     output = read_output()
     if output != "":
-        print(output)
+        # print(output)
+        vim.async_call(print, output)
     threading.Timer(0.3, output_poller).start()
 
 
