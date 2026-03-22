@@ -16,6 +16,8 @@
 
 local config = require("extempore.config")
 local ns_id = vim.api.nvim_create_namespace("extempore_flash")
+local repl_buf = nil
+local repl_win = nil
 local M = {}
 
 function M.flash(start_line, end_line)
@@ -31,6 +33,61 @@ function M.flash(start_line, end_line)
 			vim.api.nvim_buf_clear_namespace(bufnr, ns_id, 0, -1)
 		end
 	end, config.options.flash_time)
+end
+
+function M.ensure_repl_buf()
+	if repl_buf and vim.api.nvim_buf_is_valid(repl_buf) then
+		return repl_buf
+	end
+
+	repl_buf = vim.api.nvim_create_buf(false, true)
+	vim.bo[repl_buf].bufhidden = "hide"
+	vim.bo[repl_buf].filetype = "extempore-repl"
+	vim.bo[repl_buf].swapfile = false
+
+	return repl_buf
+end
+
+function M.append_repl(text)
+	local buf = M.ensure_repl_buf()
+
+	local lines = vim.split(text, "\n", { plain = true })
+
+	vim.schedule(function()
+		if not vim.api.nvim_buf_is_valid(buf) then
+			return
+		end
+
+		vim.api.nvim_buf_set_lines(buf, -1, -1, false, lines)
+
+		if repl_win and vim.api.nvim_win_is_valid(repl_win) then
+			local line_count = vim.api.nvim_buf_line_count(buf)
+			vim.api.nvim_win_set_cursor(repl_win, { line_count, 0 })
+		end
+	end)
+end
+
+function M.open_repl()
+	local buf = M.ensure_repl_buf()
+
+	vim.cmd("botright split")
+	repl_win = vim.api.nvim_get_current_win()
+	vim.api.nvim_win_set_buf(repl_win, buf)
+end
+
+function M.close_repl()
+	if repl_win and vim.api.nvim_win_is_valid(repl_win) then
+		vim.api.nvim_win_close(repl_win, true)
+		repl_win = nil
+	end
+end
+
+function M.toggle_repl()
+	if repl_win and vim.api.nvim_win_is_valid(repl_win) then
+		M.close_repl()
+	else
+		M.open_repl()
+	end
 end
 
 return M

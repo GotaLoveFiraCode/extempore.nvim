@@ -19,8 +19,10 @@ local uv = vim.loop
 local M = { client = nil }
 
 function M.connect()
+	-- TODO: make this more robust
 	if M.client then
-		print("Extempore: Already connected, LMAO. Why are you bothering me?!")
+		-- print("Extempore: Already connected, LMAO. Why are you bothering me?!")
+		require("extempore.ui").append_repl("Already connected, LMAO. Why are you bothering me?!")
 		return
 	end
 
@@ -30,20 +32,32 @@ function M.connect()
 			M.client:close()
 			M.client = nil
 			return vim.schedule(function()
-				print("Extempore Error: " .. err)
+				-- print("Extempore Error: " .. err)
+				require("extempore.ui").append_repl(err)
 			end)
 		end
 
-		M.client:read_start(function(_, data)
+		M.client:read_start(function(err, data)
+			if err then
+				vim.schedule(function()
+					-- print("Extempore read error: " .. err)
+					require("extempore.ui").append_repl(err)
+				end)
+				return
+			end
+
 			if data then
 				vim.schedule(function()
-					print("Extempore: " .. data)
+					-- print("Extempore: " .. data)
+					require("extempore.ui").append_repl(data)
 				end)
 			end
 		end)
 
 		vim.schedule(function()
-			print("Extempore: Connected to " .. config.options.host)
+			-- print("Extempore: Connected to " .. config.options.host)
+			require("extempore.ui").open_repl()
+			require("extempore.ui").append_repl("Connected to " .. config.options.host)
 		end)
 	end)
 end
@@ -58,10 +72,13 @@ function M.send(text)
 end
 
 function M.close()
+	-- TODO: make this more robust
 	if M.client then
 		M.client:close()
 		M.client = nil
 		print("Extempore: Connection closed. Why you leave me?!")
+		require("extempore.ui").append_repl("Connection closed. Why you leave me?!")
+		require("extempore.ui").close_repl()
 	end
 end
 

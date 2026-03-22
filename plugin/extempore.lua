@@ -30,5 +30,6 @@ end, {})
 vim.api.nvim_create_user_command("ExtemporePanic", function()
 	ext.panic()
 end, {})
-
--- should I have more commands?
+vim.api.nvim_create_user_command("ExtemporeToggleRepl", function()
+	require("extempore.ui").toggle_repl()
+end, {})
