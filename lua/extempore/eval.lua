@@ -18,18 +18,9 @@ local network = require("extempore.network")
 local ui = require("extempore.ui")
 local M = {}
 
--- not even sure if this part is necessary, tbh
+-- Preserve source content and append the TCP message delimiter.
 local function clean_content(lines)
-	local cleaned = {}
-	for _, line in ipairs(lines) do
-		-- remove anything after a semicolon (comments)
-		local code = line:gsub(";.*", "")
-		code = code:gsub("%s+$", "")
-		if code ~= "" then
-			table.insert(cleaned, code)
-		end
-	end
-	return table.concat(cleaned, " ") .. "\r\n"
+    return table.concat(lines, "\n") .. "\r\n"
 end
 
 function M.send_block()
